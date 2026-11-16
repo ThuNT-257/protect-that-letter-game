@@ -6,7 +6,8 @@ namespace ProtectThatLetter.Gameplay
 {
     /// <summary>
     /// Runtime behavior for a single obstacle instance.
-    /// Uses ObstacleData to configure movement, visuals, and collision.
+    /// Uses ObstacleData to configure movement, visuals, and collision,
+    /// integrated with ScreenBoundsManager for dynamic world-space responsiveness.
     /// </summary>
     [RequireComponent(typeof(Rigidbody2D))]
     [RequireComponent(typeof(SpriteRenderer))]
@@ -14,19 +15,17 @@ namespace ProtectThatLetter.Gameplay
     {
         #region Serialized Fields
         [SerializeField] private ObstacleData obstacleData; // Configuration data
-        [SerializeField] private float despawnY = -6f;
-        [SerializeField] private float despawnX = 10f;
         #endregion
 
         #region Private Fields
-        private Rigidbody2D rb;                 // Cached Rigidbody2D
+        private Rigidbody2D rb;               // Cached Rigidbody2D
         private SpriteRenderer spriteRenderer;  // Cached SpriteRenderer
-        private Collider2D col;                 // Cached Collider2D
+        private Collider2D col;               // Cached Collider2D
 
-        private float currentSpeed;             // Randomized fall speed
-        private float spawnTime;                // Time when spawned (for sway)
-        private float startX;                   // Initial X position (for sway)
-        private Transform targetTransform;      // Target to aim at (Normal/Tackle)
+        private float currentSpeed;           // Randomized fall speed
+        private float spawnTime;              // Time when spawned (for sway)
+        private float startX;                 // Initial X position (for sway)
+        private Transform targetTransform;    // Target to aim at (Normal/Tackle)
 
         private Vector2 moveDirection;          // Movement direction (Normal variant)
         private bool useDirectMove = false;     // True if moving toward target
@@ -40,9 +39,6 @@ namespace ProtectThatLetter.Gameplay
         #endregion
 
         #region Unity Lifecycle
-        /// <summary>
-        /// Caches component references on Awake
-        /// </summary>
         private void Awake()
         {
             rb = GetComponent<Rigidbody2D>();
@@ -52,9 +48,6 @@ namespace ProtectThatLetter.Gameplay
             rb.collisionDetectionMode = CollisionDetectionMode2D.Discrete;
         }
 
-        /// <summary>
-        /// Applies movement logic every physics step
-        /// </summary>
         private void FixedUpdate()
         {
             if (obstacleData == null) return;
@@ -100,10 +93,14 @@ namespace ProtectThatLetter.Gameplay
 
             rb.MovePosition(pos);
 
-            // Recycle if it leaves the play area
-            if (transform.position.y < despawnY || Mathf.Abs(transform.position.x) > despawnX)
+            var boundsManager = ScreenBoundsManager.Instance;
+            if (boundsManager != null)
             {
-                RecycleToPool();
+                if (transform.position.y < boundsManager.DespawnBottomY ||
+                    Mathf.Abs(transform.position.x) > boundsManager.DespawnSideX)
+                {
+                    RecycleToPool();
+                }
             }
         }
         #endregion
@@ -112,8 +109,6 @@ namespace ProtectThatLetter.Gameplay
         /// <summary>
         /// Initializes the obstacle with configuration data and a target.
         /// </summary>
-        /// <param name="data">The ScriptableObject configuration</param>
-        /// <param name="target">Optional target for aiming (Normal/Tackle)</param>
         public void Initialize(ObstacleData data, Transform target = null)
         {
             obstacleData = data;
@@ -155,14 +150,10 @@ namespace ProtectThatLetter.Gameplay
         #endregion
 
         #region Private Methods
-        /// <summary>
-        /// Decides whether a Normal obstacle should move toward the target or straight down.
-        /// </summary>
         private void InitializeNormalObstacleData()
         {
             float randomSpawnPos = Random.value;
 
-            // 50% chance: aim toward target if available
             if (randomSpawnPos < 0.5f && targetTransform != null)
             {
                 useDirectMove = true;
@@ -175,15 +166,22 @@ namespace ProtectThatLetter.Gameplay
             }
         }
 
-        /// <summary>
-        /// Returns the obstacle to the pool (deactivates it)
-        /// </summary>
         private void RecycleToPool()
         {
             useDirectMove = false;
             targetTransform = null;
 
             ObjectPool.Instance.ReturnToPool(gameObject);
+        }
+        #endregion
+
+        #region Unity Messages
+        private void OnCollisionEnter2D(Collision2D collision)
+        {
+            if (collision.gameObject.CompareTag(GameDefinitions.Tags.PIGEON))
+            {
+                RecycleToPool();
+            }
         }
         #endregion
     }

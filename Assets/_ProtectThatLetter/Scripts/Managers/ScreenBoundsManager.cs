@@ -12,7 +12,7 @@ namespace ProtectThatLetter.Managers
     public class ScreenBoundsManager : MonoBehaviour
     {
         #region Instance
-        // Singleton instance (lazily resolved via EnsureInstance)
+        // Singleton instance
         private static ScreenBoundsManager instance;
 
         public static ScreenBoundsManager Instance => instance;
