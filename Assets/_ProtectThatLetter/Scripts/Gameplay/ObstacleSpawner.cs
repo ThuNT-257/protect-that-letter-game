@@ -19,8 +19,9 @@ namespace ProtectThatLetter.Gameplay
         [SerializeField] private Transform targetTransform; // Target for aiming obstacles
 
         [Header("Settings")]
-        [SerializeField] private float referenceWorldWidth = 10f;     // Reference width for pacing scaling
-        [SerializeField] private float extraTopBuffer = 2.5f;         // Extra Y offset above screen top
+        [SerializeField] private float referenceWorldWidth = 10f;
+        [SerializeField] private float extraTopBuffer = 2.5f;
+        [SerializeField] private float minSpawnSpacing = 2.0f;
         #endregion
 
         #region Private Fields
@@ -30,11 +31,17 @@ namespace ProtectThatLetter.Gameplay
         private LevelConfig currentConfig;       // Level configuration
         private float dynamicSpawnInterval;      // Adjusted interval based on screen width
 
+        private struct VerticalExtents
+        {
+            public float bottomOffset;
+            public float topOffset;
+        }
+
         // Active obstacles (fast lookup + cleanup)
         private readonly HashSet<GameObject> activeSpawnedObstacles = new HashSet<GameObject>();
 
-        // Cache of prefab's Y offset (based on sprite/collider extents)
-        private readonly Dictionary<GameObject, float> prefabHeightOffsetCache = new Dictionary<GameObject, float>();
+        // Cache of prefab's vertical extents from pivot
+        private readonly Dictionary<GameObject, VerticalExtents> prefabVerticalCache = new Dictionary<GameObject, VerticalExtents>();
         #endregion
 
         #region Properties
@@ -176,26 +183,8 @@ namespace ProtectThatLetter.Gameplay
 
         private float GetSpawnYForPrefab(GameObject prefab)
         {
-            if (prefabHeightOffsetCache.TryGetValue(prefab, out float cachedOffset))
-            {
-                return screenTopY + cachedOffset + extraTopBuffer;
-            }
-
-            float objectHeightOffset = 0f;
-            SpriteRenderer sr = prefab.GetComponentInChildren<SpriteRenderer>();
-            Collider2D col = prefab.GetComponentInChildren<Collider2D>();
-
-            if (sr != null)
-            {
-                objectHeightOffset = sr.bounds.extents.y;
-            }
-            else if (col != null)
-            {
-                objectHeightOffset = col.bounds.extents.y;
-            }
-
-            prefabHeightOffsetCache[prefab] = objectHeightOffset;
-            return screenTopY + objectHeightOffset + extraTopBuffer;
+            VerticalExtents extents = GetPrefabVerticalExtents(prefab);
+            return screenTopY + extraTopBuffer + extents.bottomOffset;
         }
 
         private void SpawnStaticGroup()
@@ -231,18 +220,99 @@ namespace ProtectThatLetter.Gameplay
                 obstacleComponent.Initialize(obstacleComponent.Data, targetTransform);
             }
         }
+
+        private VerticalExtents GetPrefabVerticalExtents(GameObject prefab)
+        {
+            if (prefabVerticalCache.TryGetValue(prefab, out VerticalExtents cached))
+            {
+                return cached;
+            }
+
+            bool hasBounds = false;
+            float minY = 0f;
+            float maxY = 0f;
+
+            var renderers = prefab.GetComponentsInChildren<SpriteRenderer>(true);
+            for (int i = 0; i < renderers.Length; i++)
+            {
+                if (renderers[i].sprite == null) continue;
+                Bounds b = renderers[i].bounds;
+                if (!hasBounds)
+                {
+                    minY = b.min.y;
+                    maxY = b.max.y;
+                    hasBounds = true;
+                }
+                else
+                {
+                    if (b.min.y < minY) minY = b.min.y;
+                    if (b.max.y > maxY) maxY = b.max.y;
+                }
+            }
+
+            var colliders = prefab.GetComponentsInChildren<Collider2D>(true);
+            for (int i = 0; i < colliders.Length; i++)
+            {
+                Bounds b = colliders[i].bounds;
+                if (!hasBounds)
+                {
+                    minY = b.min.y;
+                    maxY = b.max.y;
+                    hasBounds = true;
+                }
+                else
+                {
+                    if (b.min.y < minY) minY = b.min.y;
+                    if (b.max.y > maxY) maxY = b.max.y;
+                }
+            }
+
+            float pivotY = prefab.transform.position.y;
+            VerticalExtents extents = hasBounds
+                ? new VerticalExtents
+                {
+                    bottomOffset = Mathf.Max(0f, pivotY - minY),
+                    topOffset = Mathf.Max(0f, maxY - pivotY)
+                }
+                : new VerticalExtents { bottomOffset = 0.5f, topOffset = 0.5f };
+
+            prefabVerticalCache[prefab] = extents;
+            return extents;
+        }
+
+        /// <summary>
+        /// Returns true if any active obstacle is still too close to or above the spawn zone.
+        /// </summary>
+        private bool HasObstacleBlockingSpawnZone(float desiredSpawnY)
+        {
+            activeSpawnedObstacles.RemoveWhere(obj => obj == null || !obj.activeInHierarchy);
+
+            foreach (GameObject obj in activeSpawnedObstacles)
+            {
+                if (obj.transform.position.y > desiredSpawnY - minSpawnSpacing)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
         #endregion
 
         #region Coroutines
         private IEnumerator SpawnRoutine()
         {
+            if (currentConfig == null || currentConfig.obstaclePrefabs == null || currentConfig.obstaclePrefabs.Length == 0)
+            {
+                isSpawning = false;
+                yield break;
+            }
+
             float elapsedTime = 0f;
             float levelDuration = currentConfig.duration > 0 ? currentConfig.duration : float.MaxValue;
 
             while (isSpawning && elapsedTime < levelDuration)
             {
-                if (currentConfig.obstaclePrefabs == null || currentConfig.obstaclePrefabs.Length == 0) yield break;
-
                 float interval = dynamicSpawnInterval > 0f ? dynamicSpawnInterval : currentConfig.spawnInterval;
                 yield return new WaitForSeconds(interval);
                 elapsedTime += interval;
@@ -255,6 +325,15 @@ namespace ProtectThatLetter.Gameplay
                 if (prefabToSpawn != null)
                 {
                     float spawnY = GetSpawnYForPrefab(prefabToSpawn);
+
+                    // Wait if an active obstacle hasn't moved far enough down from the top spawn zone
+                    while (isSpawning && HasObstacleBlockingSpawnZone(spawnY))
+                    {
+                        yield return null;
+                    }
+
+                    if (!isSpawning) yield break;
+
                     float randomX;
                     float roll = Random.value;
 

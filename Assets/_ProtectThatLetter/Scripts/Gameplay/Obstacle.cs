@@ -174,15 +174,5 @@ namespace ProtectThatLetter.Gameplay
             ObjectPool.Instance.ReturnToPool(gameObject);
         }
         #endregion
-
-        #region Unity Messages
-        private void OnCollisionEnter2D(Collision2D collision)
-        {
-            if (collision.gameObject.CompareTag(GameDefinitions.Tags.PIGEON))
-            {
-                RecycleToPool();
-            }
-        }
-        #endregion
     }
 }

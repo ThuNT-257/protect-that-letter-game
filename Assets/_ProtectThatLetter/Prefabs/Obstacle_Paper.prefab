@@ -12,8 +12,7 @@ GameObject:
   - component: {fileID: 9037206080853272530}
   - component: {fileID: 4262966915695536253}
   - component: {fileID: 8240807638759227276}
-  - component: {fileID: 3568479856476310088}
-  - component: {fileID: 2187558786856216725}
+  - component: {fileID: -5401800334058621637}
   m_Layer: 3
   m_Name: Obstacle_Paper
   m_TagString: Obstacles
@@ -149,10 +148,10 @@ Rigidbody2D:
   m_Simulated: 1
   m_UseFullKinematicContacts: 0
   m_UseAutoMass: 0
-  m_Mass: 0.4
-  m_LinearDamping: 0.8
-  m_AngularDamping: 0.05
-  m_GravityScale: 0.5
+  m_Mass: 0.1
+  m_LinearDamping: 0
+  m_AngularDamping: 10
+  m_GravityScale: 0.4
   m_Material: {fileID: 0}
   m_IncludeLayers:
     serializedVersion: 2
@@ -164,7 +163,7 @@ Rigidbody2D:
   m_SleepingMode: 1
   m_CollisionDetection: 0
   m_Constraints: 0
---- !u!114 &3568479856476310088
+--- !u!114 &-5401800334058621637
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -173,28 +172,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 3257345380632339942}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e2f0e773c7cbe834ead86d798fe1e8df, type: 3}
+  m_Script: {fileID: 11500000, guid: 1de91715e2bd67649a5d92d83bb385aa, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  rb: {fileID: 8240807638759227276}
-  swaySpeed: 2
-  swayWidth: 0.8
---- !u!114 &2187558786856216725
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3257345380632339942}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fbd9fbd6a60ad9f499ac36f27a6abc40, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  mass: 8
-  gravityScale: 1
-  linearDrag: 3
-  angularDrag: 20
-  maxAngularVelocity: 60
-  offScreenLimitDuration: 3
-  viewportBuffer: 0.15
+  obstacleData: {fileID: 11400000, guid: 91874b6929c49cb4487d3bd85f6d4f2d, type: 2}

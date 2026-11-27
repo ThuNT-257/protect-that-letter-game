@@ -2686,6 +2686,7 @@ MonoBehaviour:
   targetTransform: {fileID: 1027912491}
   referenceWorldWidth: 10
   extraTopBuffer: 2.5
+  minSpawnSpacing: 2
 --- !u!4 &590047453
 Transform:
   m_ObjectHideFlags: 0
@@ -6244,6 +6245,7 @@ GameObject:
   - component: {fileID: 1777520196}
   - component: {fileID: 1777520195}
   - component: {fileID: 1777520198}
+  - component: {fileID: 1777520199}
   m_Layer: 0
   m_Name: ---Managers---
   m_TagString: Untagged
@@ -6283,7 +6285,7 @@ MonoBehaviour:
     spawnType: 0
     duration: 10
     staticGroupPrefab: {fileID: 0}
-    spawnInterval: 0.7
+    spawnInterval: 1
     obstaclePrefabs:
     - {fileID: 3257345380632339942, guid: 2da9d3c2489c69045a385f9ea4bce879, type: 3}
   - levelName: Level 2
@@ -6408,6 +6410,21 @@ MonoBehaviour:
     - were married
     - has been married
     correctIndex: 0
+--- !u!114 &1777520199
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1777520194}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 248cd23a2a74d414bb5d6d569607a455, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  mainCamera: {fileID: 136384937}
+  spawnPadding: 2
+  despawnBuffer: 2
 --- !u!1 &1886050302
 GameObject:
   m_ObjectHideFlags: 0
