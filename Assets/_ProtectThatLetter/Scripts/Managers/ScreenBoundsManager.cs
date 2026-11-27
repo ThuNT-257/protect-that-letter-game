@@ -42,7 +42,7 @@ namespace ProtectThatLetter.Managers
         [SerializeField] private Camera mainCamera;               // Camera reference (fallback to Camera.main)
 
         [Header("Bound Settings")]
-        [SerializeField] private float spawnPadding = 0.5f;       // Inset from screen edges for spawning
+        [SerializeField] private float spawnPadding = 2f;       // Inset from screen edges for spawning
         [SerializeField] private float despawnBuffer = 2.0f;      // Extra distance outside screen for despawning
         #endregion
 

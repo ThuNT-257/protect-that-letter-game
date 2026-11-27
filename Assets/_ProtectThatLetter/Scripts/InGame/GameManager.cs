@@ -1,5 +1,4 @@
-﻿using ProtectThatLetter.Controllers;
-using ProtectThatLetter.Gameplay;
+﻿using ProtectThatLetter.Gameplay;
 using ProtectThatLetter.Managers;
 using System.Collections;
 using System.Collections.Generic;
@@ -123,12 +122,18 @@ public class GameManager : MonoBehaviour {
         CurrentState = GameState.Paused;
         Time.timeScale = 0f;
     }
-    public void OnLevelComplete() {
-        obstacleSpawner.StopSpawning();
+    public void OnLevelComplete()
+    {
+        if (obstacleSpawner != null)
+        {
+            obstacleSpawner.StopSpawning();
+            obstacleSpawner.ClearAllActiveObstacles();
+        }
 
-        obstacleSpawner.ClearAllActiveObstacles();
-
-        birdController.PlayWinFlyAnimation();
+        if (birdController != null)
+        {
+            birdController.PlayWinFlyAnimation();
+        }
     }
 
     public void ResumeGame() {
@@ -158,16 +163,25 @@ public class GameManager : MonoBehaviour {
         InitGame();
     }
 
-    public void GameOver() {
+    public void GameOver()
+    {
+        Time.timeScale = 1f;
         CurrentState = GameState.GameOver;
 
         StopAllGameCoroutines();
 
-        if (obstacleSpawner != null) {
+        if (obstacleSpawner != null)
+        {
             obstacleSpawner.StopSpawning();
         }
 
-        if (gameWinUI != null) {
+        if (cloudSpawner != null)
+        {
+            cloudSpawner.StopAndResetSpawner();
+        }
+
+        if (gameWinUI != null)
+        {
             gameWinUI.ResetWinUI();
         }
     }
@@ -336,20 +350,28 @@ public class GameManager : MonoBehaviour {
         }
     }
 
-    private bool IsScreenClear() {
+    private bool IsScreenClear()
+    {
         if (obstacleSpawner == null) return true;
         if (obstacleSpawner.ActiveObstacleCount == 0) return true;
 
         var activeObstacles = obstacleSpawner.GetActiveObstacles();
         if (activeObstacles == null || activeObstacles.Count == 0) return true;
 
-        Camera mainCam = Camera.main;
-        if (mainCam == null) return false;
+        float topBound = ScreenBoundsManager.Instance != null
+            ? ScreenBoundsManager.Instance.ScreenTopY + 2f
+            : 10f;
+        float bottomBound = ScreenBoundsManager.Instance != null
+            ? ScreenBoundsManager.Instance.DespawnBottomY
+            : -10f;
 
-        foreach (GameObject obstacle in activeObstacles) {
-            if (obstacle != null && obstacle.activeInHierarchy) {
-                Vector3 viewportPos = mainCam.WorldToViewportPoint(obstacle.transform.position);
-                if (viewportPos.y > -0.2f && viewportPos.y < 1.2f) {
+        foreach (GameObject obstacle in activeObstacles)
+        {
+            if (obstacle != null && obstacle.activeInHierarchy)
+            {
+                float y = obstacle.transform.position.y;
+                if (y > bottomBound && y < topBound)
+                {
                     return false;
                 }
             }
@@ -358,16 +380,18 @@ public class GameManager : MonoBehaviour {
         return true;
     }
 
-    private void StopAllGameCoroutines() {
-        if (gameLoopCoroutine != null) {
+    private void StopAllGameCoroutines()
+    {
+        if (gameLoopCoroutine != null)
+        {
             StopCoroutine(gameLoopCoroutine);
             gameLoopCoroutine = null;
         }
-        if (winWaitCoroutine != null) {
+        if (winWaitCoroutine != null)
+        {
             StopCoroutine(winWaitCoroutine);
             winWaitCoroutine = null;
         }
-        StopAllCoroutines();
     }
 
     private bool ValidateReferences() {

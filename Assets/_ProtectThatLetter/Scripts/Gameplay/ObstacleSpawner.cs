@@ -200,7 +200,7 @@ namespace ProtectThatLetter.Gameplay
 
         private void SpawnStaticGroup()
         {
-            if (currentConfig.staticGroupPrefab == null) return;
+            if (currentConfig == null || currentConfig.staticGroupPrefab == null) return;
 
             float spawnY = GetSpawnYForPrefab(currentConfig.staticGroupPrefab);
             Vector3 spawnPos = new Vector3(0f, spawnY, 0f);
@@ -208,10 +208,9 @@ namespace ProtectThatLetter.Gameplay
             GameObject spawnedObj = ObjectPool.Instance.GetPooledObject(
                 currentConfig.staticGroupPrefab, spawnPos, Quaternion.identity);
 
-            if (spawnedObj != null)
-            {
-                activeSpawnedObstacles.Add(spawnedObj);
-            }
+            if (spawnedObj == null) return;
+
+            activeSpawnedObstacles.Add(spawnedObj);
 
             ObstacleGroup groupComponent = spawnedObj.GetComponent<ObstacleGroup>();
             if (groupComponent != null)

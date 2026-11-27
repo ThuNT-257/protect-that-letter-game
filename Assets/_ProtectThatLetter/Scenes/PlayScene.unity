@@ -2683,9 +2683,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 644071ff3955cdf44af25018679a9ea2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  mainCamera: {fileID: 136384937}
   targetTransform: {fileID: 1027912491}
-  spawnPadding: 0.5
   referenceWorldWidth: 10
   extraTopBuffer: 2.5
 --- !u!4 &590047453
@@ -3745,6 +3743,9 @@ MonoBehaviour:
   portraitWidthPercent: 0.1
   landscapeWidthPercent: 0.1
   fitToHeightInLandscape: 1
+  lastScreenWidth: 1035
+  lastScreenHeight: 647
+  isScaledForCurrentSpawn: 1
 --- !u!1 &993545145
 GameObject:
   m_ObjectHideFlags: 0
@@ -4226,6 +4227,9 @@ MonoBehaviour:
   portraitWidthPercent: 0.4
   landscapeWidthPercent: 0.25
   fitToHeightInLandscape: 1
+  lastScreenWidth: 1035
+  lastScreenHeight: 647
+  isScaledForCurrentSpawn: 1
 --- !u!1 &1095783912
 GameObject:
   m_ObjectHideFlags: 0
