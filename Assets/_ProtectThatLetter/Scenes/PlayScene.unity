@@ -3569,7 +3569,6 @@ GameObject:
   - component: {fileID: 975917420}
   - component: {fileID: 975917419}
   - component: {fileID: 975917421}
-  - component: {fileID: 975917422}
   m_Layer: 7
   m_Name: Shield
   m_TagString: Shield
@@ -3727,25 +3726,6 @@ MonoBehaviour:
   throwForceMultiplier: 8
   dragSpeed: 25
   maxThrowVelocity: 25
---- !u!114 &975917422
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 975917416}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e4f3de2e46a8dd64ba625aa5c19be9e0, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  isDynamicObject: 1
-  portraitWidthPercent: 0.1
-  landscapeWidthPercent: 0.1
-  fitToHeightInLandscape: 1
-  lastScreenWidth: 1035
-  lastScreenHeight: 647
-  isScaledForCurrentSpawn: 1
 --- !u!1 &993545145
 GameObject:
   m_ObjectHideFlags: 0
@@ -3948,7 +3928,6 @@ GameObject:
   - component: {fileID: 1027912494}
   - component: {fileID: 1027912495}
   - component: {fileID: 1027912496}
-  - component: {fileID: 1027912497}
   m_Layer: 0
   m_Name: Pigeon
   m_TagString: Pigeon
@@ -4211,25 +4190,6 @@ PolygonCollider2D:
       - {x: 0.089999996, y: -0.84999996}
       - {x: 0.17999999, y: -0.88}
   m_UseDelaunayMesh: 0
---- !u!114 &1027912497
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1027912489}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e4f3de2e46a8dd64ba625aa5c19be9e0, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  isDynamicObject: 1
-  portraitWidthPercent: 0.4
-  landscapeWidthPercent: 0.25
-  fitToHeightInLandscape: 1
-  lastScreenWidth: 1035
-  lastScreenHeight: 647
-  isScaledForCurrentSpawn: 1
 --- !u!1 &1095783912
 GameObject:
   m_ObjectHideFlags: 0
