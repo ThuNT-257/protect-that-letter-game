@@ -1,5 +1,6 @@
 ﻿using ProtectThatLetter.Gameplay;
 using ProtectThatLetter.Managers;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -47,6 +48,7 @@ namespace ProtectThatLetter.Managers
         [SerializeField] private LevelBackgroundManager backgroundManager;
         [SerializeField] private ShieldController shieldController;
         [SerializeField] private BirdController birdController;
+        [SerializeField] private float startGraceDelay = 3f;
         [SerializeField] private float transitionDelay = 2f;
         [SerializeField] private List<LevelConfig> levels = new List<LevelConfig>();
         [SerializeField] private bool autoStartOnLoad = false;
@@ -294,6 +296,8 @@ namespace ProtectThatLetter.Managers
                 }
             }
 
+            totalGameDuration += startGraceDelay;
+
             if (timebarSlider != null)
             {
                 timebarSlider.minValue = 0f;
@@ -304,6 +308,23 @@ namespace ProtectThatLetter.Managers
 
         private IEnumerator GameLoopRoutine()
         {
+            float graceTimer = 0f;
+
+            while (graceTimer < startGraceDelay)
+            {
+                if (CurrentState == GameState.Playing)
+                {
+                    float dt = Time.deltaTime;
+                    graceTimer += dt;
+                    currentGameTime += dt;
+                }
+                else if (CurrentState == GameState.GameOver || CurrentState == GameState.GameWin)
+                {
+                    yield break;
+                }
+                yield return null;
+            }
+
             if (!ValidateReferences()) yield break;
 
             yield return waitForEndOfFrame;

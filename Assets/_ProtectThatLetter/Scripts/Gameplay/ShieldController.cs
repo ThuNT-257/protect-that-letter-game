@@ -114,7 +114,7 @@ namespace ProtectThatLetter.Gameplay
                     lastMouseWorldPos = cachedMouseWorldPos;
 
                     // Trigger game start on first interaction
-                    if (GameManager.Instance != null && !GameManager.Instance.HasGameStarted)
+                    if (GameManager.Instance != null && GameManager.Instance.CurrentState == GameManager.GameState.Init)
                     {
                         GameManager.Instance.StartGame();
                     }
