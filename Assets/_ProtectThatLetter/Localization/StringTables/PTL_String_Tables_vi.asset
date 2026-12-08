@@ -153,6 +153,10 @@ MonoBehaviour:
     m_Localized: "\u0110\xC3 L\u01AFU."
     m_Metadata:
       m_Items: []
+  - m_Id: 35183805798318080
+    m_Localized: "C\xD3 TH\u1EE8 G\xCC \u0110\xD3 \u0110ANG T\u1EDAI!"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

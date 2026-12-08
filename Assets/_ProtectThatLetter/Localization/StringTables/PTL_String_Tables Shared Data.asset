@@ -147,6 +147,10 @@ MonoBehaviour:
     m_Key: save_text
     m_Metadata:
       m_Items: []
+  - m_Id: 35183805798318080
+    m_Key: level0_text
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

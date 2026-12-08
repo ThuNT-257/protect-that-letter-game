@@ -1,4 +1,5 @@
-﻿using ProtectThatLetter.Gameplay;
+﻿using ProtectThatLetter.Definitions;
+using ProtectThatLetter.Gameplay;
 using ProtectThatLetter.Managers;
 using System;
 using System.Collections;
@@ -308,6 +309,11 @@ namespace ProtectThatLetter.Managers
 
         private IEnumerator GameLoopRoutine()
         {
+            if(guideTextController != null)
+            {
+                guideTextController.ShowGuideWithId(GameDefinitions.Localization.LEVEL0_TEXT);
+            }
+
             float graceTimer = 0f;
 
             while (graceTimer < startGraceDelay)
@@ -317,6 +323,9 @@ namespace ProtectThatLetter.Managers
                     float dt = Time.deltaTime;
                     graceTimer += dt;
                     currentGameTime += dt;
+
+
+
                 }
                 else if (CurrentState == GameState.GameOver || CurrentState == GameState.GameWin)
                 {
@@ -328,6 +337,8 @@ namespace ProtectThatLetter.Managers
             if (!ValidateReferences()) yield break;
 
             yield return waitForEndOfFrame;
+
+            guideTextController.HideGuideWithFade();
 
             for (int i = 0; i < levels.Count; i++)
             {

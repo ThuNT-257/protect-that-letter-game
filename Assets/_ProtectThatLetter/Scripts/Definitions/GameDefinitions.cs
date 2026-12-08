@@ -22,6 +22,7 @@ namespace ProtectThatLetter.Definitions
         public static class Localization
         {
             public const string STRING_TABLE_NAME = "PTL_String_Tables"; // String table name
+            public const string LEVEL0_TEXT = "level0_text";
         }
 
         /// <summary>
