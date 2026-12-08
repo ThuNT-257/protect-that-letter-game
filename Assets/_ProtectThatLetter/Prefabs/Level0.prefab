@@ -12,7 +12,6 @@ GameObject:
   - component: {fileID: 7592700710790640009}
   - component: {fileID: 3336618422039140737}
   - component: {fileID: 5251245804294068432}
-  - component: {fileID: 5144045692680079384}
   m_Layer: 3
   m_Name: Level0_Obstacle (3)
   m_TagString: Obstacles
@@ -163,25 +162,6 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 1, y: 1}
   m_EdgeRadius: 0
---- !u!114 &5144045692680079384
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1539126574484236817}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fbd9fbd6a60ad9f499ac36f27a6abc40, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  mass: 8
-  gravityScale: 1
-  linearDrag: 3
-  angularDrag: 20
-  maxAngularVelocity: 60
-  offScreenLimitDuration: 3
-  viewportBuffer: 0.15
 --- !u!1 &5135052506445377716
 GameObject:
   m_ObjectHideFlags: 0
@@ -194,7 +174,6 @@ GameObject:
   - component: {fileID: 7118252243720172046}
   - component: {fileID: 7575218235821779647}
   - component: {fileID: 49917613482136788}
-  - component: {fileID: 7285641966616418865}
   m_Layer: 3
   m_Name: Level0_Obstacle (4)
   m_TagString: Obstacles
@@ -345,25 +324,6 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 1, y: 1}
   m_EdgeRadius: 0
---- !u!114 &7285641966616418865
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5135052506445377716}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fbd9fbd6a60ad9f499ac36f27a6abc40, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  mass: 8
-  gravityScale: 1
-  linearDrag: 3
-  angularDrag: 20
-  maxAngularVelocity: 60
-  offScreenLimitDuration: 3
-  viewportBuffer: 0.15
 --- !u!1 &7146440800024138267
 GameObject:
   m_ObjectHideFlags: 0
@@ -376,7 +336,6 @@ GameObject:
   - component: {fileID: 7656772058872011271}
   - component: {fileID: 7580202253571823596}
   - component: {fileID: 4752968774763669040}
-  - component: {fileID: 5817947016992943970}
   m_Layer: 3
   m_Name: Level0_Obstacle
   m_TagString: Obstacles
@@ -527,25 +486,6 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 1, y: 1}
   m_EdgeRadius: 0
---- !u!114 &5817947016992943970
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7146440800024138267}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fbd9fbd6a60ad9f499ac36f27a6abc40, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  mass: 8
-  gravityScale: 1
-  linearDrag: 3
-  angularDrag: 20
-  maxAngularVelocity: 60
-  offScreenLimitDuration: 3
-  viewportBuffer: 0.15
 --- !u!1 &7190164967127060371
 GameObject:
   m_ObjectHideFlags: 0
@@ -558,7 +498,6 @@ GameObject:
   - component: {fileID: 7549213136493463109}
   - component: {fileID: 2865175389154277604}
   - component: {fileID: 4664830310996868559}
-  - component: {fileID: 2746279912624394164}
   m_Layer: 3
   m_Name: Level0_Obstacle (1)
   m_TagString: Obstacles
@@ -709,25 +648,6 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 1, y: 1}
   m_EdgeRadius: 0
---- !u!114 &2746279912624394164
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7190164967127060371}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fbd9fbd6a60ad9f499ac36f27a6abc40, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  mass: 8
-  gravityScale: 1
-  linearDrag: 3
-  angularDrag: 20
-  maxAngularVelocity: 60
-  offScreenLimitDuration: 3
-  viewportBuffer: 0.15
 --- !u!1 &7359478287800481530
 GameObject:
   m_ObjectHideFlags: 0
@@ -740,7 +660,6 @@ GameObject:
   - component: {fileID: 4001995215327406748}
   - component: {fileID: 6735080843415915968}
   - component: {fileID: 3252281055365464209}
-  - component: {fileID: 3147413887874163715}
   m_Layer: 3
   m_Name: Level0_Obstacle (2)
   m_TagString: Obstacles
@@ -891,25 +810,6 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 1, y: 1}
   m_EdgeRadius: 0
---- !u!114 &3147413887874163715
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7359478287800481530}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fbd9fbd6a60ad9f499ac36f27a6abc40, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  mass: 8
-  gravityScale: 1
-  linearDrag: 3
-  angularDrag: 20
-  maxAngularVelocity: 60
-  offScreenLimitDuration: 3
-  viewportBuffer: 0.15
 --- !u!1 &8651024158602252291
 GameObject:
   m_ObjectHideFlags: 0
@@ -974,7 +874,6 @@ GameObject:
   - component: {fileID: 5919184906882449201}
   - component: {fileID: 8191983412167231508}
   - component: {fileID: 6024392481957142846}
-  - component: {fileID: 3091347289040668029}
   m_Layer: 3
   m_Name: Level0_Obstacle (5)
   m_TagString: Obstacles
@@ -1125,22 +1024,3 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 1, y: 1}
   m_EdgeRadius: 0
---- !u!114 &3091347289040668029
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 9135705938617951057}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fbd9fbd6a60ad9f499ac36f27a6abc40, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  mass: 8
-  gravityScale: 1
-  linearDrag: 3
-  angularDrag: 20
-  maxAngularVelocity: 60
-  offScreenLimitDuration: 3
-  viewportBuffer: 0.15
