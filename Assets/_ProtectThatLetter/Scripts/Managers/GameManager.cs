@@ -323,9 +323,6 @@ namespace ProtectThatLetter.Managers
                     float dt = Time.deltaTime;
                     graceTimer += dt;
                     currentGameTime += dt;
-
-
-
                 }
                 else if (CurrentState == GameState.GameOver || CurrentState == GameState.GameWin)
                 {
@@ -346,7 +343,7 @@ namespace ProtectThatLetter.Managers
 
                 if (backgroundManager != null)
                 {
-                    backgroundManager.ChangeLevel(i);
+                    backgroundManager.ChangeLevel(i, currentLevel.levelName);
                 }
 
                 obstacleSpawner.StartLevel(currentLevel);

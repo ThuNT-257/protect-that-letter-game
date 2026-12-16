@@ -6272,6 +6272,7 @@ MonoBehaviour:
   backgroundManager: {fileID: 400943127}
   shieldController: {fileID: 975917421}
   birdController: {fileID: 1027912494}
+  startGraceDelay: 3
   transitionDelay: 5
   levels:
   - levelName: Level 0
@@ -6280,6 +6281,13 @@ MonoBehaviour:
     staticGroupPrefab: {fileID: 8651024158602252291, guid: 474875867cdedfd49b57063f12f0280d, type: 3}
     spawnInterval: 0
     obstaclePrefabs: []
+  - levelName: Military Semester
+    spawnType: 0
+    duration: 10
+    staticGroupPrefab: {fileID: 0}
+    spawnInterval: 0.4
+    obstaclePrefabs:
+    - {fileID: 3257345380632339942, guid: 965177e5e5118ed428bc3c3bc32209bd, type: 3}
   - levelName: Level 1
     spawnType: 0
     duration: 10
