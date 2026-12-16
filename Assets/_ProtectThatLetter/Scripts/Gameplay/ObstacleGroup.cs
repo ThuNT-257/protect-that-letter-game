@@ -5,6 +5,7 @@ using UnityEngine;
 namespace ProtectThatLetter.Gameplay
 {
     [DisallowMultipleComponent]
+    //This class is used for initilizing and settings for group of obstacles moving normally
     public class ObstacleGroup : MonoBehaviour
     {
         private struct ChildSnapshot
@@ -27,6 +28,7 @@ namespace ProtectThatLetter.Gameplay
             CacheChildren();
         }
 
+        //Used for copying the first state of the group, for reset process later
         private void CacheChildren()
         {
             childSnapshots.Clear();
@@ -45,6 +47,7 @@ namespace ProtectThatLetter.Gameplay
             }
         }
 
+        //reset the form of group based on first state info
         private void ResetFormation()
         {
             for (int i = 0; i < childSnapshots.Count; i++)
@@ -78,13 +81,34 @@ namespace ProtectThatLetter.Gameplay
         {
             if (!isMoving) return;
 
+            if (GameManager.Instance != null && GameManager.Instance.CurrentState != GameManager.GameState.Playing)
+            {
+                return;
+            }
+
             transform.Translate(Vector3.down * moveSpeed * Time.deltaTime);
 
             float despawnY = ScreenBoundsManager.Instance != null
                 ? ScreenBoundsManager.Instance.DespawnBottomY
                 : fallbackDespawnY;
 
-            if (transform.position.y < despawnY)
+            bool hasActiveChildAboveDespawn = false;
+            bool hasAnyChild = false;
+
+            for (int i = 0; i < childSnapshots.Count; i++)
+            {
+                Transform child = childSnapshots[i].child;
+                if (child == null) continue;
+
+                hasAnyChild = true;
+                if (child.gameObject.activeInHierarchy && child.position.y >= despawnY)
+                {
+                    hasActiveChildAboveDespawn = true;
+                    break;
+                }
+            }
+
+            if (!hasAnyChild || !hasActiveChildAboveDespawn)
             {
                 RecycleToPool();
             }
