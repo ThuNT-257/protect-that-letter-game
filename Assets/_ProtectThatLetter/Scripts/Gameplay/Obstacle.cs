@@ -4,37 +4,32 @@ using UnityEngine;
 
 namespace ProtectThatLetter.Gameplay
 {
-    /// <summary>
-    /// Runtime behavior for a single obstacle instance.
-    /// Uses ObstacleData to configure movement, visuals, and collision,
-    /// integrated with ScreenBoundsManager for dynamic world-space responsiveness.
-    /// </summary>
     [RequireComponent(typeof(Rigidbody2D))]
     [RequireComponent(typeof(SpriteRenderer))]
     public class Obstacle : MonoBehaviour
     {
         #region Serialized Fields
-        [SerializeField] private ObstacleData obstacleData; // Configuration data
+        [SerializeField] private ObstacleData obstacleData;
+        [SerializeField] private float knockbackPauseDuration = 0.25f; 
         #endregion
 
         #region Private Fields
-        private Rigidbody2D rb;               // Cached Rigidbody2D
-        private SpriteRenderer spriteRenderer;  // Cached SpriteRenderer
-        private Collider2D col;               // Cached Collider2D
+        private Rigidbody2D rb;
+        private SpriteRenderer spriteRenderer;
+        private Collider2D col;
 
-        private float currentSpeed;           // Randomized fall speed
-        private float spawnTime;              // Time when spawned (for sway)
-        private float startX;                 // Initial X position (for sway)
-        private Transform targetTransform;    // Target to aim at (Normal/Tackle)
+        private float currentSpeed;
+        private float spawnTime;
+        private float startX;
+        private float defaultGravityScale;
+        private float knockbackTimer;
 
-        private Vector2 moveDirection;          // Movement direction (Normal variant)
-        private bool useDirectMove = false;     // True if moving toward target
+        private Transform targetTransform;
+        private Vector2 moveDirection;
+        private bool useDirectMove = false;
         #endregion
 
         #region Properties
-        /// <summary>
-        /// Public accessor for the obstacle's data.
-        /// </summary>
         public ObstacleData Data => obstacleData;
         #endregion
 
@@ -45,6 +40,7 @@ namespace ProtectThatLetter.Gameplay
             spriteRenderer = GetComponent<SpriteRenderer>();
             col = GetComponent<Collider2D>();
 
+            defaultGravityScale = rb.gravityScale;
             rb.collisionDetectionMode = CollisionDetectionMode2D.Discrete;
         }
 
@@ -52,63 +48,63 @@ namespace ProtectThatLetter.Gameplay
         {
             if (obstacleData == null) return;
 
-            float deltaTime = Time.fixedDeltaTime;
-            Vector2 pos = rb.position;
+            CheckDespawnBounds();
+
+            if (knockbackTimer > 0f)
+            {
+                knockbackTimer -= Time.fixedDeltaTime;
+                return;
+            }
+
+            Vector2 vel = rb.linearVelocity;
 
             switch (obstacleData.obstacleType)
             {
                 case ObstacleType.Normal:
                     if (useDirectMove)
                     {
-                        pos += moveDirection * currentSpeed * deltaTime;
+                        vel = moveDirection * currentSpeed;
                     }
                     else
                     {
-                        pos.y -= currentSpeed * deltaTime;
+                        vel.y = -currentSpeed;
                     }
                     break;
 
                 case ObstacleType.Swaying:
-                    pos.y -= currentSpeed * deltaTime;
+                    vel.y = -currentSpeed;
                     float timeElapsed = Time.time - spawnTime;
-                    pos.x = startX + Mathf.Sin(timeElapsed * obstacleData.swayFrequency) * obstacleData.swayAmplitude;
+                    float targetX = startX + Mathf.Sin(timeElapsed * obstacleData.swayFrequency) * obstacleData.swayAmplitude;
+                    vel.x = (targetX - rb.position.x) / Time.fixedDeltaTime;
                     break;
 
                 case ObstacleType.Tackle:
                     if (targetTransform != null)
                     {
-                        Vector2 direction = ((Vector2)targetTransform.position - pos).normalized;
-                        pos += direction * obstacleData.tackleSpeed * deltaTime;
+                        Vector2 dir = ((Vector2)targetTransform.position - rb.position).normalized;
+                        vel = dir * obstacleData.tackleSpeed;
                     }
                     else
                     {
-                        pos.y -= currentSpeed * deltaTime;
+                        vel.y = -currentSpeed;
                     }
                     break;
 
                 case ObstacleType.Boss:
-                    pos.y -= currentSpeed * deltaTime;
+                    vel.y = -currentSpeed;
                     break;
             }
 
-            rb.MovePosition(pos);
+            rb.linearVelocity = vel;
+        }
 
-            var boundsManager = ScreenBoundsManager.Instance;
-            if (boundsManager != null)
-            {
-                if (transform.position.y < boundsManager.DespawnBottomY ||
-                    Mathf.Abs(transform.position.x) > boundsManager.DespawnSideX)
-                {
-                    RecycleToPool();
-                }
-            }
+        private void OnCollisionEnter2D(Collision2D collision)
+        {
+            knockbackTimer = knockbackPauseDuration;
         }
         #endregion
 
         #region Public Methods
-        /// <summary>
-        /// Initializes the obstacle with configuration data and a target.
-        /// </summary>
         public void Initialize(ObstacleData data, Transform target = null)
         {
             obstacleData = data;
@@ -116,30 +112,26 @@ namespace ProtectThatLetter.Gameplay
 
             if (obstacleData == null) return;
 
-            // Apply sprite
             if (spriteRenderer != null && obstacleData.obstacleSprite != null)
             {
                 spriteRenderer.sprite = obstacleData.obstacleSprite;
             }
 
-            // Apply physics material
             if (col != null && obstacleData.physicsMaterial != null)
             {
                 col.sharedMaterial = obstacleData.physicsMaterial;
             }
 
-            // Randomize speed and store spawn info
             currentSpeed = Random.Range(obstacleData.minFallSpeed, obstacleData.maxFallSpeed);
             startX = transform.position.x;
             spawnTime = Time.time;
 
-            // Reset physics state
             rb.linearVelocity = Vector2.zero;
             rb.angularVelocity = 0f;
-            rb.gravityScale = (obstacleData.obstacleType == ObstacleType.Tackle) ? 0f : 1f;
+            rb.gravityScale = (obstacleData.obstacleType == ObstacleType.Tackle) ? 0f : defaultGravityScale;
+            knockbackTimer = 0f;
             useDirectMove = false;
 
-            // Configure Normal obstacles (may aim toward target)
             if (data.obstacleType == ObstacleType.Normal)
             {
                 InitializeNormalObstacleData();
@@ -166,10 +158,23 @@ namespace ProtectThatLetter.Gameplay
             }
         }
 
+        private void CheckDespawnBounds()
+        {
+            var boundsManager = ScreenBoundsManager.Instance;
+            if (boundsManager == null) return;
+
+            if (transform.position.y < boundsManager.DespawnBottomY ||
+                Mathf.Abs(transform.position.x) > boundsManager.DespawnSideX)
+            {
+                RecycleToPool();
+            }
+        }
+
         private void RecycleToPool()
         {
             useDirectMove = false;
             targetTransform = null;
+            knockbackTimer = 0f;
 
             ObjectPool.Instance.ReturnToPool(gameObject);
         }

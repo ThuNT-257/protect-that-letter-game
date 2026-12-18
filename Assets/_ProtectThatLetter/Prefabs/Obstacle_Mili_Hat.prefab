@@ -29,8 +29,8 @@ Transform:
   m_GameObject: {fileID: 3257345380632339942}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -1.0885, y: 0.694, z: 0}
-  m_LocalScale: {x: 0.9351953, y: 0.9351953, z: 0.51343155}
+  m_LocalPosition: {x: -1.4077, y: 0.8766, z: 0}
+  m_LocalScale: {x: 0.68680745, y: 0.68680745, z: 0.3770641}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
@@ -104,7 +104,7 @@ Rigidbody2D:
   m_UseAutoMass: 0
   m_Mass: 0.1
   m_LinearDamping: 0
-  m_AngularDamping: 10
+  m_AngularDamping: 1.5
   m_GravityScale: 0.4
   m_Material: {fileID: 0}
   m_IncludeLayers:
@@ -130,6 +130,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   obstacleData: {fileID: 11400000, guid: d161a773af71f32429dfc7ded0b37f9e, type: 2}
+  knockbackPauseDuration: 0.8
 --- !u!60 &7227036177025131254
 PolygonCollider2D:
   m_ObjectHideFlags: 0
