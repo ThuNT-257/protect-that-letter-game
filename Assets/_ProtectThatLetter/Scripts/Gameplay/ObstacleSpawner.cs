@@ -20,8 +20,9 @@ namespace ProtectThatLetter.Gameplay
 
         [Header("Settings")]
         [SerializeField] private float referenceWorldWidth = 10f;
-        [SerializeField] private float extraTopBuffer = 2.5f;
+        [SerializeField] private float extraTopBuffer = 0.5f;
         [SerializeField] private float minSpawnSpacing = 2.0f;
+        [SerializeField] private float birdTargetJitterX = 0.35f;
         #endregion
 
         #region Private Fields
@@ -334,24 +335,7 @@ namespace ProtectThatLetter.Gameplay
 
                     if (!isSpawning) yield break;
 
-                    float randomX;
-                    float roll = Random.value;
-
-                    float midLeftBound = minX + (maxX - minX) * 0.25f;
-                    float midRightBound = maxX - (maxX - minX) * 0.25f;
-
-                    if (roll < 0.5f)
-                    {
-                        randomX = Random.Range(midLeftBound, midRightBound);  // 50% center
-                    }
-                    else if (roll < 0.75f)
-                    {
-                        randomX = Random.Range(minX, midLeftBound);            // 25% left
-                    }
-                    else
-                    {
-                        randomX = Random.Range(midRightBound, maxX);           // 25% right
-                    }
+                    float randomX = PickSpawnX(prefabToSpawn);
 
                     Vector3 spawnPos = new Vector3(randomX, spawnY, 0f);
                     Quaternion randomRotation = Quaternion.Euler(0, 0, Random.Range(-45f, 45f));
@@ -362,6 +346,29 @@ namespace ProtectThatLetter.Gameplay
             }
 
             isSpawning = false;
+        }
+
+        private float PickSpawnX(GameObject prefab)
+        {
+            bool isNormal = prefab.TryGetComponent<Obstacle>(out var obs)
+                            && obs.Data != null
+                            && obs.Data.obstacleType == ObstacleType.Normal;
+
+            if (isNormal && targetTransform != null && Random.value < 0.5f)
+            {
+                float targetX = targetTransform.position.x + Random.Range(-birdTargetJitterX, birdTargetJitterX);
+                return Mathf.Clamp(targetX, minX, maxX);
+            }
+
+            float roll = Random.value;
+            float midLeftBound = minX + (maxX - minX) * 0.25f;
+            float midRightBound = maxX - (maxX - minX) * 0.25f;
+
+            if (roll < 0.5f)
+                return Random.Range(midLeftBound, midRightBound);
+            if (roll < 0.75f)
+                return Random.Range(minX, midLeftBound);
+            return Random.Range(midRightBound, maxX);
         }
         #endregion
     }

@@ -2687,6 +2687,7 @@ MonoBehaviour:
   referenceWorldWidth: 10
   extraTopBuffer: 2.5
   minSpawnSpacing: 2
+  birdTargetJitterX: 0.35
 --- !u!4 &590047453
 Transform:
   m_ObjectHideFlags: 0
@@ -6285,7 +6286,7 @@ MonoBehaviour:
     spawnType: 0
     duration: 10
     staticGroupPrefab: {fileID: 0}
-    spawnInterval: 0.4
+    spawnInterval: 0.1
     obstaclePrefabs:
     - {fileID: 3257345380632339942, guid: 965177e5e5118ed428bc3c3bc32209bd, type: 3}
   - levelName: Level 1

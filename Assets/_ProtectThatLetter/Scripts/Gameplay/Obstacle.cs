@@ -10,7 +10,8 @@ namespace ProtectThatLetter.Gameplay
     {
         #region Serialized Fields
         [SerializeField] private ObstacleData obstacleData;
-        [SerializeField] private float knockbackPauseDuration = 0.25f; 
+        [SerializeField] private float knockbackImpulse = 6f;
+        [SerializeField] private float knockbackDecay = 12f;
         #endregion
 
         #region Private Fields
@@ -22,11 +23,9 @@ namespace ProtectThatLetter.Gameplay
         private float spawnTime;
         private float startX;
         private float defaultGravityScale;
-        private float knockbackTimer;
+        private Vector2 knockbackVelocity;
 
         private Transform targetTransform;
-        private Vector2 moveDirection;
-        private bool useDirectMove = false;
         #endregion
 
         #region Properties
@@ -50,57 +49,50 @@ namespace ProtectThatLetter.Gameplay
 
             CheckDespawnBounds();
 
-            if (knockbackTimer > 0f)
+            if (obstacleData.obstacleType == ObstacleType.Normal)
             {
-                knockbackTimer -= Time.fixedDeltaTime;
+                knockbackVelocity = Vector2.zero;
                 return;
             }
 
-            Vector2 vel = rb.linearVelocity;
+            Vector2 baseVel = Vector2.zero;
 
             switch (obstacleData.obstacleType)
             {
-                case ObstacleType.Normal:
-                    if (useDirectMove)
-                    {
-                        vel = moveDirection * currentSpeed;
-                    }
-                    else
-                    {
-                        vel.y = -currentSpeed;
-                    }
-                    break;
-
                 case ObstacleType.Swaying:
-                    vel.y = -currentSpeed;
                     float timeElapsed = Time.time - spawnTime;
                     float targetX = startX + Mathf.Sin(timeElapsed * obstacleData.swayFrequency) * obstacleData.swayAmplitude;
-                    vel.x = (targetX - rb.position.x) / Time.fixedDeltaTime;
+                    float velX = (targetX - rb.position.x) / Time.fixedDeltaTime;
+                    baseVel = new Vector2(velX, -currentSpeed);
                     break;
 
                 case ObstacleType.Tackle:
-                    if (targetTransform != null)
-                    {
-                        Vector2 dir = ((Vector2)targetTransform.position - rb.position).normalized;
-                        vel = dir * obstacleData.tackleSpeed;
-                    }
-                    else
-                    {
-                        vel.y = -currentSpeed;
-                    }
+                    baseVel = targetTransform != null
+                        ? ((Vector2)targetTransform.position - rb.position).normalized * obstacleData.tackleSpeed
+                        : new Vector2(0f, -currentSpeed);
                     break;
 
                 case ObstacleType.Boss:
-                    vel.y = -currentSpeed;
+                    baseVel = new Vector2(0f, -currentSpeed);
                     break;
             }
 
-            rb.linearVelocity = vel;
+            knockbackVelocity = Vector2.MoveTowards(
+                knockbackVelocity,
+                Vector2.zero,
+                knockbackDecay * Time.fixedDeltaTime
+            );
+
+            rb.linearVelocity = baseVel + knockbackVelocity;
         }
 
         private void OnCollisionEnter2D(Collision2D collision)
         {
-            knockbackTimer = knockbackPauseDuration;
+            if (obstacleData == null || obstacleData.obstacleType == ObstacleType.Normal) return;
+            if (collision.contactCount == 0) return;
+
+            Vector2 normal = collision.GetContact(0).normal;
+            knockbackVelocity = normal * knockbackImpulse;
         }
         #endregion
 
@@ -129,35 +121,13 @@ namespace ProtectThatLetter.Gameplay
             rb.linearVelocity = Vector2.zero;
             rb.angularVelocity = 0f;
             rb.gravityScale = (obstacleData.obstacleType == ObstacleType.Tackle) ? 0f : defaultGravityScale;
-            knockbackTimer = 0f;
-            useDirectMove = false;
-
-            if (data.obstacleType == ObstacleType.Normal)
-            {
-                InitializeNormalObstacleData();
-            }
+            knockbackVelocity = Vector2.zero;
 
             gameObject.SetActive(true);
         }
         #endregion
 
         #region Private Methods
-        private void InitializeNormalObstacleData()
-        {
-            float randomSpawnPos = Random.value;
-
-            if (randomSpawnPos < 0.5f && targetTransform != null)
-            {
-                useDirectMove = true;
-                moveDirection = ((Vector2)targetTransform.position - (Vector2)transform.position).normalized;
-            }
-            else
-            {
-                useDirectMove = false;
-                moveDirection = Vector2.down;
-            }
-        }
-
         private void CheckDespawnBounds()
         {
             var boundsManager = ScreenBoundsManager.Instance;
@@ -172,9 +142,8 @@ namespace ProtectThatLetter.Gameplay
 
         private void RecycleToPool()
         {
-            useDirectMove = false;
             targetTransform = null;
-            knockbackTimer = 0f;
+            knockbackVelocity = Vector2.zero;
 
             ObjectPool.Instance.ReturnToPool(gameObject);
         }
